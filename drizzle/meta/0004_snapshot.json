@@ -1,5 +1,5 @@
 {
-  "id": "4d9c6656-cdcd-4994-b48c-169245baa481",
+  "id": "dbcc9beb-d2b2-4d4d-b28d-5d0cf66e3bc5",
   "prevId": "5baa722c-9ac3-4694-b2c9-60deec3de1be",
   "version": "7",
   "dialect": "postgresql",
@@ -73,37 +73,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "activity_firm_id_firms_id_fk": {
           "name": "activity_firm_id_firms_id_fk",
           "tableFrom": "activity",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "activity_user_id_users_id_fk": {
           "name": "activity_user_id_users_id_fk",
           "tableFrom": "activity",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -139,7 +139,7 @@
           "name": "actor_user_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "action": {
           "name": "action",
@@ -191,9 +191,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "audit_events_engagement_idx": {
           "name": "audit_events_engagement_idx",
@@ -212,52 +212,52 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "audit_events_firm_id_firms_id_fk": {
           "name": "audit_events_firm_id_firms_id_fk",
           "tableFrom": "audit_events",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         },
         "audit_events_actor_user_id_users_id_fk": {
           "name": "audit_events_actor_user_id_users_id_fk",
           "tableFrom": "audit_events",
-          "tableTo": "users",
           "columnsFrom": [
             "actor_user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         },
         "audit_events_engagement_fk": {
           "name": "audit_events_engagement_fk",
           "tableFrom": "audit_events",
-          "tableTo": "engagements",
           "columnsFrom": [
             "firm_id",
             "engagement_id"
           ],
+          "tableTo": "engagements",
           "columnsTo": [
             "firm_id",
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -331,9 +331,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "clients_firm_name_idx": {
           "name": "clients_firm_name_idx",
@@ -346,41 +346,41 @@
             },
             {
               "expression": "lower(\"name\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "clients_firm_id_firms_id_fk": {
           "name": "clients_firm_id_firms_id_fk",
           "tableFrom": "clients",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "clients_firm_id_key": {
           "name": "clients_firm_id_key",
-          "nullsNotDistinct": false,
           "columns": [
             "firm_id",
             "id"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -458,37 +458,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "documents_firm_id_firms_id_fk": {
           "name": "documents_firm_id_firms_id_fk",
           "tableFrom": "documents",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "documents_client_id_clients_id_fk": {
           "name": "documents_client_id_clients_id_fk",
           "tableFrom": "documents",
-          "tableTo": "clients",
           "columnsFrom": [
             "client_id"
           ],
+          "tableTo": "clients",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -547,56 +547,40 @@
             }
           ],
           "isUnique": true,
+          "with": {},
+          "method": "btree",
           "where": "\"engagement_workspaces\".\"kind\" = 'internal'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "engagement_workspaces_client_share_idx": {
-          "name": "engagement_workspaces_client_share_idx",
-          "columns": [
-            {
-              "expression": "engagement_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"engagement_workspaces\".\"kind\" = 'client_share'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "engagement_workspaces_firm_id_firms_id_fk": {
           "name": "engagement_workspaces_firm_id_firms_id_fk",
           "tableFrom": "engagement_workspaces",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "engagement_workspaces_engagement_fk": {
           "name": "engagement_workspaces_engagement_fk",
           "tableFrom": "engagement_workspaces",
-          "tableTo": "engagements",
           "columnsFrom": [
             "firm_id",
             "engagement_id"
           ],
+          "tableTo": "engagements",
           "columnsTo": [
             "firm_id",
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -694,9 +678,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "engagements_reviewer_idx": {
           "name": "engagements_reviewer_idx",
@@ -709,9 +693,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "engagements_client_year_title_idx": {
           "name": "engagements_client_year_title_idx",
@@ -730,84 +714,84 @@
             },
             {
               "expression": "lower(\"title\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "engagements_firm_id_firms_id_fk": {
           "name": "engagements_firm_id_firms_id_fk",
           "tableFrom": "engagements",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "engagements_created_by_users_id_fk": {
           "name": "engagements_created_by_users_id_fk",
           "tableFrom": "engagements",
-          "tableTo": "users",
           "columnsFrom": [
             "created_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         },
         "engagements_client_fk": {
           "name": "engagements_client_fk",
           "tableFrom": "engagements",
-          "tableTo": "clients",
           "columnsFrom": [
             "firm_id",
             "client_id"
           ],
+          "tableTo": "clients",
           "columnsTo": [
             "firm_id",
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         },
         "engagements_reviewer_fk": {
           "name": "engagements_reviewer_fk",
           "tableFrom": "engagements",
-          "tableTo": "firm_members",
           "columnsFrom": [
             "firm_id",
             "reviewer_id"
           ],
+          "tableTo": "firm_members",
           "columnsTo": [
             "firm_id",
             "user_id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "engagements_firm_id_key": {
           "name": "engagements_firm_id_key",
-          "nullsNotDistinct": false,
           "columns": [
             "firm_id",
             "id"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -863,6 +847,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "accepted_at": {
+          "name": "accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "accepted_by": {
+          "name": "accepted_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -876,22 +872,35 @@
         "firm_invites_firm_id_firms_id_fk": {
           "name": "firm_invites_firm_id_firms_id_fk",
           "tableFrom": "firm_invites",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "firm_invites_created_by_users_id_fk": {
           "name": "firm_invites_created_by_users_id_fk",
           "tableFrom": "firm_invites",
-          "tableTo": "users",
           "columnsFrom": [
             "created_by"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "firm_invites_accepted_by_users_id_fk": {
+          "name": "firm_invites_accepted_by_users_id_fk",
+          "tableFrom": "firm_invites",
+          "tableTo": "users",
+          "columnsFrom": [
+            "accepted_by"
           ],
           "columnsTo": [
             "id"
@@ -904,14 +913,19 @@
       "uniqueConstraints": {
         "firm_invites_code_unique": {
           "name": "firm_invites_code_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "code"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "firm_invites_acceptance_pair": {
+          "name": "firm_invites_acceptance_pair",
+          "value": "(\"firm_invites\".\"accepted_at\" IS NULL) = (\"firm_invites\".\"accepted_by\" IS NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.firm_members": {
@@ -957,37 +971,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "firm_members_firm_id_firms_id_fk": {
           "name": "firm_members_firm_id_firms_id_fk",
           "tableFrom": "firm_members",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "firm_members_user_id_users_id_fk": {
           "name": "firm_members_user_id_users_id_fk",
           "tableFrom": "firm_members",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1040,15 +1054,15 @@
         "firms_created_by_users_id_fk": {
           "name": "firms_created_by_users_id_fk",
           "tableFrom": "firms",
-          "tableTo": "users",
           "columnsFrom": [
             "created_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1127,37 +1141,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "invoices_firm_id_firms_id_fk": {
           "name": "invoices_firm_id_firms_id_fk",
           "tableFrom": "invoices",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "invoices_client_id_clients_id_fk": {
           "name": "invoices_client_id_clients_id_fk",
           "tableFrom": "invoices",
-          "tableTo": "clients",
           "columnsFrom": [
             "client_id"
           ],
+          "tableTo": "clients",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1250,9 +1264,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "projects_client_name_idx": {
           "name": "projects_client_name_idx",
@@ -1265,340 +1279,47 @@
             },
             {
               "expression": "lower(\"name\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "projects_firm_id_firms_id_fk": {
           "name": "projects_firm_id_firms_id_fk",
           "tableFrom": "projects",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "projects_client_id_clients_id_fk": {
           "name": "projects_client_id_clients_id_fk",
           "tableFrom": "projects",
-          "tableTo": "clients",
           "columnsFrom": [
             "client_id"
           ],
+          "tableTo": "clients",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.rate_limits": {
-      "name": "rate_limits",
-      "schema": "",
-      "columns": {
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "window_start": {
-          "name": "window_start",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "count": {
-          "name": "count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        }
-      },
-      "indexes": {
-        "rate_limits_window_idx": {
-          "name": "rate_limits_window_idx",
-          "columns": [
-            {
-              "expression": "window_start",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "rate_limits_key_window_start_pk": {
-          "name": "rate_limits_key_window_start_pk",
-          "columns": [
-            "key",
-            "window_start"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.share_links": {
-      "name": "share_links",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "firm_id": {
-          "name": "firm_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "engagement_id": {
-          "name": "engagement_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "token_hash": {
-          "name": "token_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "revoked_at": {
-          "name": "revoked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "revoked_by": {
-          "name": "revoked_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_used_at": {
-          "name": "last_used_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "share_links_engagement_idx": {
-          "name": "share_links_engagement_idx",
-          "columns": [
-            {
-              "expression": "engagement_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "share_links_firm_id_firms_id_fk": {
-          "name": "share_links_firm_id_firms_id_fk",
-          "tableFrom": "share_links",
-          "tableTo": "firms",
-          "columnsFrom": [
-            "firm_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "share_links_created_by_users_id_fk": {
-          "name": "share_links_created_by_users_id_fk",
-          "tableFrom": "share_links",
-          "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "share_links_revoked_by_users_id_fk": {
-          "name": "share_links_revoked_by_users_id_fk",
-          "tableFrom": "share_links",
-          "tableTo": "users",
-          "columnsFrom": [
-            "revoked_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "share_links_engagement_fk": {
-          "name": "share_links_engagement_fk",
-          "tableFrom": "share_links",
-          "tableTo": "engagements",
-          "columnsFrom": [
-            "firm_id",
-            "engagement_id"
-          ],
-          "columnsTo": [
-            "firm_id",
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "share_links_token_hash_unique": {
-          "name": "share_links_token_hash_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.share_sessions": {
-      "name": "share_sessions",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "share_link_id": {
-          "name": "share_link_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "token_hash": {
-          "name": "token_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "share_sessions_link_idx": {
-          "name": "share_sessions_link_idx",
-          "columns": [
-            {
-              "expression": "share_link_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "share_sessions_share_link_id_share_links_id_fk": {
-          "name": "share_sessions_share_link_id_share_links_id_fk",
-          "tableFrom": "share_sessions",
-          "tableTo": "share_links",
-          "columnsFrom": [
-            "share_link_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "share_sessions_token_hash_unique": {
-          "name": "share_sessions_token_hash_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
-        }
-      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -1664,50 +1385,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "time_entries_firm_id_firms_id_fk": {
           "name": "time_entries_firm_id_firms_id_fk",
           "tableFrom": "time_entries",
-          "tableTo": "firms",
           "columnsFrom": [
             "firm_id"
           ],
+          "tableTo": "firms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "time_entries_project_id_projects_id_fk": {
           "name": "time_entries_project_id_projects_id_fk",
           "tableFrom": "time_entries",
-          "tableTo": "projects",
           "columnsFrom": [
             "project_id"
           ],
+          "tableTo": "projects",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "time_entries_user_id_users_id_fk": {
           "name": "time_entries_user_id_users_id_fk",
           "tableFrom": "time_entries",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1758,24 +1479,24 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "user_identities_user_id_users_id_fk": {
           "name": "user_identities_user_id_users_id_fk",
           "tableFrom": "user_identities",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1842,15 +1563,15 @@
           "columns": [
             {
               "expression": "lower(\"email\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -1966,10 +1687,10 @@
     }
   },
   "schemas": {},
+  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
-  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},
