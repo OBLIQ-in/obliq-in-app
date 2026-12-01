@@ -43,6 +43,13 @@
       "when": 1793190548144,
       "tag": "0005_database_optimizations",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796127753905,
+      "tag": "0006_client_share_links",
+      "breakpoints": true
     }
   ]
 }
