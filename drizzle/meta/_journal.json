@@ -33,15 +33,22 @@
     {
       "idx": 4,
       "version": "7",
-      "when": 1792178976479,
-      "tag": "0004_client_share_links",
+      "when": 1792851524146,
+      "tag": "0004_firm_invitations",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "7",
-      "when": 1792851524146,
-      "tag": "0005_firm_invitations",
+      "when": 1793190548144,
+      "tag": "0005_database_optimizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796127753905,
+      "tag": "0006_client_share_links",
       "breakpoints": true
     }
   ]
