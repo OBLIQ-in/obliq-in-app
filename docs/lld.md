@@ -55,6 +55,8 @@ src/
     db/client.ts            Lazy Postgres connection pool
     db/schema.ts            Tables and enums; source for drizzle/*.sql
     db/seed.ts              Demo firm from the design fixtures
+    db/migrate.ts           Applies drizzle/*.sql under the maintenance lock
+    db/advisory-lock.ts     Postgres advisory lock shared by migrate and seed
     workspace/input.ts      Request validation for each record kind
     workspace/mappers.ts    Database rows to frontend records
     workspace/service.ts    Firm-scoped queries and writes
@@ -66,6 +68,7 @@ tests/
   client/                   Browser-side state; run with npm run test:client
     timer-state.test.mjs
   server/                   Data, validation, and API; run with npm run test:server
+    advisory-lock.test.mjs
     api-workspace-source.test.mjs
     engagement-rules.test.mjs
     spreadsheet-parser.test.mjs

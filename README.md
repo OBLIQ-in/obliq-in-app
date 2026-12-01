@@ -36,6 +36,8 @@ npm run db:migrate        # apply drizzle/*.sql
 npm run db:seed           # demo firm for DEV_AUTH_ID, from the design fixtures
 ```
 
+`db:migrate` and `db:seed` hold a Postgres advisory lock while they run, so several deploys or CI jobs can start together safely: they take turns, and each migration is applied once. A run waits up to 2 minutes for the lock (`MIGRATION_LOCK_TIMEOUT_MS`), then exits with an error.
+
 Set `NEXT_PUBLIC_WORKSPACE_SOURCE=api` in `.env` and restart `npm run dev` to load the screens from the database. Without it the app uses browser storage as before, so it runs without a database.
 
 | Route                    | Method | Purpose                                     |
