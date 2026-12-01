@@ -150,15 +150,16 @@ An engagement is the audit work for one client and financial year (#30). Working
 
 A firm shares one engagement with its client through a link (#33). v1 uses a bearer link: the firm copies it and sends it themselves. An OTP step can be added once email delivery exists.
 
-| Route                                                     | Body                 | Who                      |
-| --------------------------------------------------------- | -------------------- | ------------------------ |
-| `GET /api/engagements/{engagementId}/share-links`         |                      | Owner, assigned reviewer |
-| `POST /api/engagements/{engagementId}/share-links`        | `{ expiresInDays? }` | Owner, assigned reviewer |
-| `DELETE /api/engagements/{engagementId}/share-links/{id}` |                      | Owner, assigned reviewer |
-| `POST /api/share/open`                                    | `{ token }`          | Anyone with the link     |
-| `GET /api/share/session`, `DELETE /api/share/session`     |                      | The client's session     |
+| Route                                                              | Body                 | Who                      |
+| ------------------------------------------------------------------ | -------------------- | ------------------------ |
+| `GET /api/engagements/{engagementId}/share-links`                  |                      | Owner, assigned reviewer |
+| `POST /api/engagements/{engagementId}/share-links`                 | `{ expiresInDays? }` | Owner, assigned reviewer |
+| `DELETE /api/engagements/{engagementId}/share-links/{id}`          |                      | Owner, assigned reviewer |
+| `POST /api/engagements/{engagementId}/share-links/{id}/regenerate` | `{ expiresInDays? }` | Owner, assigned reviewer |
+| `POST /api/share/open`                                             | `{ token }`          | Anyone with the link     |
+| `GET /api/share/session`, `DELETE /api/share/session`              |                      | The client's session     |
 
-- **Tokens.** 256-bit random, base64url. Only the SHA-256 hash is stored, and the token appears once, in the create response, with the path `/share/{token}`. Links expire after 1–30 days (7 by default). Revoking is immediate and can be repeated safely.
+- **Tokens.** 256-bit random, base64url. Only the SHA-256 hash is stored, and the token appears once, in the create response, with the path `/share/{token}`. Links expire after 1–30 days (7 by default). Revoking is immediate and can be repeated safely. Regenerating revokes the link and issues a new one in one transaction; the audit events point at each other (`replaces`, `replacedBy`).
 - **Opening.** `POST /api/share/open` swaps the link token for a client session: a second random token whose hash is in `share_sessions`, sent as the `obliq_share` cookie (HttpOnly, SameSite=Strict, Secure in production, `Path=/api/share`). A session lasts 12 hours and never outlives its link. Every request checks the session, its link and the engagement again, so revoking the link, its expiry, or moving the engagement to Complete or Archived ends access at once.
 - **Scope.** Every link opens the engagement's single `client_share` workspace. The client view (`ClientWorkspace`) is built by its own query and holds only the firm, client, engagement title and year. A client session is never a firm session: `getSession()` doesn't read the share cookie, so firm routes return 401.
 - **Failures look the same.** A wrong, expired or revoked token, or a closed engagement, all return 404 with one message. A real link used after it stopped working writes `share_link.denied`.

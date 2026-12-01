@@ -50,5 +50,26 @@ export function useShareLinks(engagementId: string) {
     setLinks(updated);
   }
 
-  return { links, loading, error, reload, create, revoke };
+  // Revokes the link and issues a new one; the old row's state changes too,
+  // so the list is reloaded.
+  async function regenerate(
+    linkId: string,
+    expiresInDays: number,
+  ): Promise<NewShareLink> {
+    const res = await fetch(
+      `/api/engagements/${engagementId}/share-links/${linkId}/regenerate`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ expiresInDays }),
+      },
+    );
+    if (!res.ok)
+      throw new Error((await res.json()).error ?? "Failed to regenerate link");
+    const link: NewShareLink = await res.json();
+    await reload();
+    return link;
+  }
+
+  return { links, loading, error, reload, create, revoke, regenerate };
 }

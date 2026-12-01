@@ -21,6 +21,7 @@ import {
   ForbiddenError,
   NotFoundError,
   RateLimitError,
+  type Transaction,
 } from "../errors";
 import { allow } from "./rate-limit";
 import { hashToken, linkState, newToken, sessionExpiry } from "./tokens";
@@ -42,42 +43,10 @@ export async function createShareLink(
 ): Promise<NewShareLink> {
   const token = newToken();
   const linkId = await getDb().transaction(async (tx) => {
-    const engagement = await lockEngagement(tx, session, engagementId);
-    if (!canShare(session, engagement.reviewerId))
-      throw new ForbiddenError("Only the owner or the reviewer can share");
-    if (!isOpenToClients(engagement.status))
-      throw new ConflictError(
-        `A ${engagement.status} engagement can't be shared with the client.`,
-      );
-    // Every link opens the engagement's one client-share workspace.
-    await tx
-      .insert(engagementWorkspaces)
-      .values({ firmId: session.firmId, engagementId, kind: "client_share" })
-      .onConflictDoNothing();
-    const expiresAt = new Date(Date.now() + expiresInDays * day);
-    const [link] = await tx
-      .insert(shareLinks)
-      .values({
-        firmId: session.firmId,
-        engagementId,
-        tokenHash: hashToken(token),
-        createdBy: session.userId,
-        expiresAt,
-      })
-      .returning({ id: shareLinks.id });
-    await recordAudit(tx, session, {
-      action: "share_link.created",
-      entityType: "share_link",
-      entityId: link.id,
-      engagementId,
-      details: { expiresAt: expiresAt.toISOString() },
-    });
-    return link.id;
+    const engagement = await lockShareable(tx, session, engagementId);
+    return insertLink(tx, session, engagement.id, token, expiresInDays);
   });
-  const links = await listShareLinks(session, engagementId);
-  const link = links.find((item) => item.id === linkId);
-  if (!link) throw new Error("New share link not found");
-  return { ...link, token, path: `/share/${token}` };
+  return withToken(session, engagementId, linkId, token);
 }
 
 export async function listShareLinks(
@@ -128,33 +97,139 @@ export async function revokeShareLink(
     const engagement = await lockEngagement(tx, session, engagementId);
     if (!canShare(session, engagement.reviewerId))
       throw new ForbiddenError("Only the owner or the reviewer can share");
-    if (!z.uuid().safeParse(linkId).success)
-      throw new NotFoundError("Share link not found");
-    const [link] = await tx
-      .select({ id: shareLinks.id, revokedAt: shareLinks.revokedAt })
-      .from(shareLinks)
-      .where(
-        and(
-          eq(shareLinks.engagementId, engagement.id),
-          eq(shareLinks.id, linkId),
-        ),
-      );
-    if (!link) throw new NotFoundError("Share link not found");
-    if (link.revokedAt) return;
-    await tx
-      .update(shareLinks)
-      .set({ revokedAt: new Date(), revokedBy: session.userId })
-      .where(eq(shareLinks.id, linkId));
-    // Sessions would fail their check anyway; deleting them is tidier.
-    await tx.delete(shareSessions).where(eq(shareSessions.shareLinkId, linkId));
-    await recordAudit(tx, session, {
-      action: "share_link.revoked",
-      entityType: "share_link",
-      entityId: linkId,
-      engagementId,
-    });
+    const link = await findLink(tx, engagement.id, linkId);
+    if (!link.revokedAt) await revokeLink(tx, session, engagement.id, link.id);
   });
   return listShareLinks(session, engagementId);
+}
+
+// Replaces a link with a fresh one in one transaction: the old link is revoked
+// (ending its client sessions) and a new token is issued. If anything fails,
+// the old link keeps working and no new one exists.
+export async function regenerateShareLink(
+  session: FirmSession,
+  engagementId: string,
+  linkId: string,
+  expiresInDays: number,
+): Promise<NewShareLink> {
+  const token = newToken();
+  const newId = await getDb().transaction(async (tx) => {
+    const engagement = await lockShareable(tx, session, engagementId);
+    const old = await findLink(tx, engagement.id, linkId);
+    const id = await insertLink(
+      tx,
+      session,
+      engagement.id,
+      token,
+      expiresInDays,
+      old.id,
+    );
+    if (!old.revokedAt)
+      await revokeLink(tx, session, engagement.id, old.id, { replacedBy: id });
+    return id;
+  });
+  return withToken(session, engagementId, newId, token);
+}
+
+// Locks the engagement and checks the caller may issue links for it now.
+async function lockShareable(
+  tx: Transaction,
+  session: FirmSession,
+  engagementId: string,
+) {
+  const engagement = await lockEngagement(tx, session, engagementId);
+  if (!canShare(session, engagement.reviewerId))
+    throw new ForbiddenError("Only the owner or the reviewer can share");
+  if (!isOpenToClients(engagement.status))
+    throw new ConflictError(
+      `A ${engagement.status} engagement can't be shared with the client.`,
+    );
+  return engagement;
+}
+
+async function findLink(tx: Transaction, engagementId: string, linkId: string) {
+  if (!z.uuid().safeParse(linkId).success)
+    throw new NotFoundError("Share link not found");
+  const [link] = await tx
+    .select({ id: shareLinks.id, revokedAt: shareLinks.revokedAt })
+    .from(shareLinks)
+    .where(
+      and(eq(shareLinks.engagementId, engagementId), eq(shareLinks.id, linkId)),
+    );
+  if (!link) throw new NotFoundError("Share link not found");
+  return link;
+}
+
+async function insertLink(
+  tx: Transaction,
+  session: FirmSession,
+  engagementId: string,
+  token: string,
+  expiresInDays: number,
+  replaces?: string,
+) {
+  // Every link opens the engagement's one client-share workspace.
+  await tx
+    .insert(engagementWorkspaces)
+    .values({ firmId: session.firmId, engagementId, kind: "client_share" })
+    .onConflictDoNothing();
+  const expiresAt = new Date(Date.now() + expiresInDays * day);
+  const [link] = await tx
+    .insert(shareLinks)
+    .values({
+      firmId: session.firmId,
+      engagementId,
+      tokenHash: hashToken(token),
+      createdBy: session.userId,
+      expiresAt,
+    })
+    .returning({ id: shareLinks.id });
+  await recordAudit(tx, session, {
+    action: "share_link.created",
+    entityType: "share_link",
+    entityId: link.id,
+    engagementId,
+    details: {
+      expiresAt: expiresAt.toISOString(),
+      ...(replaces && { replaces }),
+    },
+  });
+  return link.id;
+}
+
+async function revokeLink(
+  tx: Transaction,
+  session: FirmSession,
+  engagementId: string,
+  linkId: string,
+  details?: { replacedBy: string },
+) {
+  await tx
+    .update(shareLinks)
+    .set({ revokedAt: new Date(), revokedBy: session.userId })
+    .where(eq(shareLinks.id, linkId));
+  // Sessions would fail their check anyway; deleting them is tidier.
+  await tx.delete(shareSessions).where(eq(shareSessions.shareLinkId, linkId));
+  await recordAudit(tx, session, {
+    action: "share_link.revoked",
+    entityType: "share_link",
+    entityId: linkId,
+    engagementId,
+    ...(details && { details }),
+  });
+}
+
+// The token is never stored, so it's attached to the listing only here.
+async function withToken(
+  session: FirmSession,
+  engagementId: string,
+  linkId: string,
+  token: string,
+): Promise<NewShareLink> {
+  const links = await listShareLinks(session, engagementId);
+  const link = links.find((item) => item.id === linkId);
+  if (!link) throw new Error("New share link not found");
+  return { ...link, token, path: `/share/${token}` };
 }
 
 // Swaps a link token for a client session. Returns the session token for the

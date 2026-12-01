@@ -408,6 +408,10 @@
 .share-inline-btn--danger {
   color: #b24554;
 }
+.share-row-actions {
+  display: inline-flex;
+  gap: 12px;
+}
 .share-revoke-confirm {
   font-size: 10px;
   color: #555;

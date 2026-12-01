@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Link, RotateCcw, X } from "lucide-react";
+import { Check, Copy, Link, Plus, X } from "lucide-react";
 import { useShareLinks } from "@/lib/use-share-links";
 import { SectionHeader, Status } from "@/components/dashboard/ui";
 import type { NewShareLink } from "@/types/share";
@@ -11,6 +11,16 @@ function fmt(iso: string) {
     day: "numeric",
     month: "short",
     year: "numeric",
+  });
+}
+
+function fmtDateTime(iso: string) {
+  return new Date(iso).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
   });
 }
 
@@ -57,24 +67,42 @@ function NewLinkBanner({
   );
 }
 
-function RevokeConfirm({
+type PendingAction = { id: string; kind: "revoke" | "regenerate" };
+
+const confirmCopy = {
+  revoke: {
+    question: "Revoke this link?",
+    confirm: "Yes, revoke",
+    busy: "Revoking…",
+  },
+  regenerate: {
+    question: "Replace this link? The current one stops working.",
+    confirm: "Yes, regenerate",
+    busy: "Regenerating…",
+  },
+};
+
+function ConfirmAction({
+  kind,
   onConfirm,
   onCancel,
   busy,
 }: {
+  kind: PendingAction["kind"];
   onConfirm: () => void;
   onCancel: () => void;
   busy: boolean;
 }) {
+  const copy = confirmCopy[kind];
   return (
     <span className="share-revoke-confirm">
-      Revoke this link?{" "}
+      {copy.question}{" "}
       <button
         className="share-inline-btn share-inline-btn--danger"
         onClick={onConfirm}
         disabled={busy}
       >
-        {busy ? "Revoking…" : "Yes, revoke"}
+        {busy ? copy.busy : copy.confirm}
       </button>{" "}
       <button className="share-inline-btn" onClick={onCancel}>
         Cancel
@@ -84,15 +112,15 @@ function RevokeConfirm({
 }
 
 export function ShareLinksPanel({ engagementId }: { engagementId: string }) {
-  const { links, loading, error, reload, create, revoke } =
+  const { links, loading, error, reload, create, revoke, regenerate } =
     useShareLinks(engagementId);
   const [creating, setCreating] = useState(false);
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [createError, setCreateError] = useState("");
   const [newLink, setNewLink] = useState<NewShareLink | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [revoking, setRevoking] = useState(false);
-  const [revokeError, setRevokeError] = useState("");
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const [acting, setActing] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   async function handleCreate() {
     setCreating(true);
@@ -109,18 +137,23 @@ export function ShareLinksPanel({ engagementId }: { engagementId: string }) {
     }
   }
 
-  async function handleRevoke(linkId: string) {
-    setRevoking(true);
-    setRevokeError("");
+  async function handleConfirm({ id, kind }: PendingAction) {
+    setActing(true);
+    setActionError("");
     try {
-      await revoke(linkId);
-      setConfirmId(null);
+      if (kind === "revoke") {
+        await revoke(id);
+      } else {
+        setNewLink(null);
+        setNewLink(await regenerate(id, expiresInDays));
+      }
+      setPending(null);
     } catch (err) {
-      setRevokeError(
-        err instanceof Error ? err.message : "Failed to revoke link.",
+      setActionError(
+        err instanceof Error ? err.message : `Failed to ${kind} link.`,
       );
     } finally {
-      setRevoking(false);
+      setActing(false);
     }
   }
 
@@ -151,7 +184,7 @@ export function ShareLinksPanel({ engagementId }: { engagementId: string }) {
           onClick={handleCreate}
           disabled={creating}
         >
-          <RotateCcw size={14} />
+          <Plus size={14} />
           {creating ? "Generating…" : "Generate link"}
         </button>
       </div>
@@ -166,9 +199,9 @@ export function ShareLinksPanel({ engagementId }: { engagementId: string }) {
         <NewLinkBanner link={newLink} onDismiss={() => setNewLink(null)} />
       )}
 
-      {revokeError && (
+      {actionError && (
         <p className="share-error" role="alert">
-          {revokeError}
+          {actionError}
         </p>
       )}
 
@@ -204,23 +237,38 @@ export function ShareLinksPanel({ engagementId }: { engagementId: string }) {
                   </td>
                   <td>{link.createdBy}</td>
                   <td>{fmt(link.createdAt)}</td>
-                  <td>{fmt(link.expiresAt)}</td>
-                  <td>{link.lastUsedAt ? fmt(link.lastUsedAt) : "—"}</td>
+                  <td>{fmtDateTime(link.expiresAt)}</td>
+                  <td>
+                    {link.lastUsedAt ? fmtDateTime(link.lastUsedAt) : "Never"}
+                  </td>
                   <td>
                     {link.state === "active" &&
-                      (confirmId === link.id ? (
-                        <RevokeConfirm
-                          onConfirm={() => handleRevoke(link.id)}
-                          onCancel={() => setConfirmId(null)}
-                          busy={revoking}
+                      (pending?.id === link.id ? (
+                        <ConfirmAction
+                          kind={pending.kind}
+                          onConfirm={() => handleConfirm(pending)}
+                          onCancel={() => setPending(null)}
+                          busy={acting}
                         />
                       ) : (
-                        <button
-                          className="share-inline-btn share-inline-btn--danger"
-                          onClick={() => setConfirmId(link.id)}
-                        >
-                          Revoke
-                        </button>
+                        <span className="share-row-actions">
+                          <button
+                            className="share-inline-btn"
+                            onClick={() =>
+                              setPending({ id: link.id, kind: "regenerate" })
+                            }
+                          >
+                            Regenerate
+                          </button>
+                          <button
+                            className="share-inline-btn share-inline-btn--danger"
+                            onClick={() =>
+                              setPending({ id: link.id, kind: "revoke" })
+                            }
+                          >
+                            Revoke
+                          </button>
+                        </span>
                       ))}
                   </td>
                 </tr>
