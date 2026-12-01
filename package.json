@@ -16,7 +16,7 @@
     "format:check": "prettier --check .",
     "test:db": "node --conditions=react-server --test \"tests/integration/**/*.test.mjs\"",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node --env-file-if-exists=.env src/server/db/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env src/server/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
