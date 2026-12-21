@@ -43,6 +43,13 @@
       "when": 1793190548144,
       "tag": "0005_database_optimizations",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797870315785,
+      "tag": "0006_deep_living_mummy",
+      "breakpoints": true
     }
   ]
 }

@@ -23,7 +23,6 @@ export async function resolve(specifier, context, nextResolve) {
   if (specifier === "server-only") {
     return { shortCircuit: true, url: emptyModule };
   }
-
   if (specifier.startsWith("@/")) {
     const url = findTypeScriptModule(
       resolvePath(srcDirectory, specifier.slice(2)),
@@ -32,7 +31,6 @@ export async function resolve(specifier, context, nextResolve) {
       return nextResolve(url, context);
     }
   }
-
   try {
     return await nextResolve(specifier, context);
   } catch (error) {

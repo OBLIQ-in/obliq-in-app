@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   check,
   date,
+  boolean,
   foreignKey,
   index,
   integer,
@@ -126,6 +127,7 @@ export const firms = pgTable(
   {
     id: id(),
     name: text("name").notNull(),
+    isSynthetic: boolean("is_synthetic").notNull().default(false),
     createdBy: uuid("created_by")
       .notNull()
       .references(() => users.id),
